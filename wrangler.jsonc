@@ -1,0 +1,52 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "personal-assistant",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-06",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "minify": true,
+  "upload_source_maps": true,
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": true },
+    "traces": { "enabled": true }
+  },
+  "ai": { "binding": "AI", "remote": true },
+  "durable_objects": {
+    "bindings": [{ "name": "ASSISTANT", "class_name": "Assistant" }]
+  },
+  // Never rename/delete the Assistant class or edit an existing tag: either wipes its storage.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Assistant"] }],
+  "vars": {
+    // Comma-separated numeric Telegram user IDs. Empty means nobody is allowed.
+    "ALLOWED_TELEGRAM_USER_IDS": "1255896155",
+    "MODEL_ID": "@cf/google/gemma-4-26b-a4b-it",
+    "FALLBACK_MODEL_ID": "@cf/zai-org/glm-4.7-flash",
+    "NEURON_SOFT_LIMIT": "8000",
+    "NEURON_HARD_LIMIT": "9500"
+  },
+  "secrets": {
+    "required": ["TELEGRAM_BOT_TOKEN", "TELEGRAM_WEBHOOK_SECRET"]
+  },
+  "env": {
+    "dev": {
+      "name": "personal-assistant-dev",
+      "ai": { "binding": "AI", "remote": true },
+      "durable_objects": {
+        "bindings": [{ "name": "ASSISTANT", "class_name": "Assistant" }]
+      },
+      "vars": {
+        "ALLOWED_TELEGRAM_USER_IDS": "1255896155",
+        "MODEL_ID": "@cf/google/gemma-4-26b-a4b-it",
+        "FALLBACK_MODEL_ID": "@cf/zai-org/glm-4.7-flash",
+        "NEURON_SOFT_LIMIT": "8000",
+        "NEURON_HARD_LIMIT": "9500"
+      },
+      "secrets": {
+        "required": ["TELEGRAM_BOT_TOKEN", "TELEGRAM_WEBHOOK_SECRET"]
+      }
+    }
+  }
+}

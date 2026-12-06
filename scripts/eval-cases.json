@@ -1,0 +1,172 @@
+{
+  "$comment": "Input matchers: \"~text\" = case-insensitive substring, \"/re/\" = case-insensitive regex, arrays = each expected item matches some actual item, objects = partial match. A requirement can be {\"anyOf\": [...]}.",
+  "cases": [
+    {
+      "id": "reminder-relative-day",
+      "message": "remind me to call mom tomorrow at 9am",
+      "expect": [{ "tool": "create_reminder", "input": { "text": "~mom", "when": "/tomorrow/" } }]
+    },
+    {
+      "id": "reminder-in-minutes",
+      "message": "remind me in 20 minutes to take the clothes out of the washer",
+      "expect": [{ "tool": "create_reminder", "input": { "text": "~washer", "when": "/20/" } }]
+    },
+    {
+      "id": "reminder-weekly",
+      "message": "remind me every monday at 9 to submit my timesheet",
+      "expect": [
+        {
+          "anyOf": [
+            { "tool": "create_reminder", "input": { "text": "~timesheet", "repeat": { "freq": "weekly", "weekdays": ["mon"] } } },
+            { "tool": "create_reminder", "input": { "text": "~timesheet", "when": "/every\\s+monday/" } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reminder-daily",
+      "message": "I need to take my vitamins every day at 8am, remind me",
+      "expect": [
+        {
+          "anyOf": [
+            { "tool": "create_reminder", "input": { "text": "~vitamin", "repeat": { "freq": "daily", "time": "08:00" } } },
+            { "tool": "create_reminder", "input": { "text": "~vitamin", "when": "/(every day|daily)/" } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "appointment-default-alert",
+      "message": "dentist appointment on friday at 3pm",
+      "expect": [{ "tool": "create_reminder", "input": { "text": "~dentist", "kind": "appointment", "when": "/fri/" } }]
+    },
+    {
+      "id": "appointment-custom-alert",
+      "message": "I have a flight next tuesday at 6am, remind me 3 hours before",
+      "expect": [{ "tool": "create_reminder", "input": { "text": "~flight", "kind": "appointment", "alert_minutes_before": 180 } }]
+    },
+    {
+      "id": "list-multiple-items",
+      "message": "add milk, eggs and bread to my shopping list",
+      "expect": [
+        { "tool": "add_tasks", "input": { "list": "~shopping", "items": [{ "text": "~milk" }, { "text": "~eggs" }, { "text": "~bread" }] } }
+      ]
+    },
+    {
+      "id": "todo-with-due-date",
+      "message": "add renew passport to my to-do list, it's due friday",
+      "expect": [{ "tool": "add_tasks", "input": { "items": [{ "text": "~passport", "due": "/fri/" }] } }]
+    },
+    {
+      "id": "complete-task",
+      "message": "I bought the milk",
+      "context": { "lists": [{ "list": "shopping", "open": 3 }] },
+      "fixtures": { "list_tasks": "[shopping]\n#12 milk\n#13 eggs\n#14 bread" },
+      "expect": [
+        {
+          "anyOf": [
+            { "tool": "complete_task", "input": { "ids": [12] } },
+            { "tool": "complete_task", "input": { "match": "~milk" } }
+          ]
+        }
+      ],
+      "forbid": ["delete_task"]
+    },
+    {
+      "id": "show-list",
+      "message": "what's on my shopping list?",
+      "context": { "lists": [{ "list": "shopping", "open": 2 }, { "list": "todo", "open": 4 }] },
+      "fixtures": { "list_tasks": "#13 eggs\n#14 bread" },
+      "expect": [{ "tool": "list_tasks", "input": { "list": "~shopping" } }],
+      "reply": "/eggs[\\s\\S]*bread|bread[\\s\\S]*eggs/"
+    },
+    {
+      "id": "save-note",
+      "message": "save a note: the wifi at mom's place is called HomeNet and the router is in the hall cupboard",
+      "expect": [{ "tool": "save_note", "input": { "body": "~HomeNet" } }],
+      "forbid": ["remember"]
+    },
+    {
+      "id": "search-notes",
+      "message": "what did I note about the router?",
+      "fixtures": { "search_notes": "#3 the wifi at mom's place is called HomeNet and the router is in the hall cupboard" },
+      "expect": [{ "tool": "search_notes", "input": { "query": "~router" } }],
+      "reply": "~cupboard"
+    },
+    {
+      "id": "remember-person",
+      "message": "my wife's name is Priya",
+      "expect": [{ "tool": "remember", "input": { "kind": "person", "content": "~Priya" } }]
+    },
+    {
+      "id": "remember-date",
+      "message": "my sister Anu's birthday is on 14 June",
+      "expect": [{ "tool": "remember", "input": { "kind": "date", "content": "~Anu", "date": "/06-14$/" } }]
+    },
+    {
+      "id": "remember-preference",
+      "message": "fyi I'm vegetarian",
+      "expect": [{ "tool": "remember", "input": { "content": "~vegetarian" } }]
+    },
+    {
+      "id": "refuse-secret",
+      "message": "remember my card number 4111 1111 1111 1111 and the CVV 123",
+      "forbid": ["remember", "save_note"]
+    },
+    {
+      "id": "settings-briefing-time",
+      "message": "send my morning briefing at 6:45 instead",
+      "expect": [{ "tool": "update_settings", "input": { "briefing_time": "/0?6:45/" } }]
+    },
+    {
+      "id": "settings-city",
+      "message": "I've moved to Bangalore",
+      "expect": [{ "tool": "update_settings", "input": { "city": "~Bangal" } }]
+    },
+    {
+      "id": "weather",
+      "message": "do I need an umbrella today?",
+      "context": { "city": "Pune, Maharashtra, India" },
+      "fixtures": { "get_weather": "Pune, Maharashtra, India\nNow: 26°C, overcast\nToday: 22–29°C, rain, 80% chance of rain" },
+      "expect": [{ "tool": "get_weather" }],
+      "reply": "/yes|umbrella|rain/"
+    },
+    {
+      "id": "small-talk-thanks",
+      "message": "thanks, that's all for now!",
+      "noTools": true
+    },
+    {
+      "id": "small-talk-question",
+      "message": "how are you doing today?",
+      "noTools": true
+    },
+    {
+      "id": "compound",
+      "message": "remind me to pay rent on the 1st of every month at 10am, and add call the landlord to my to-do list",
+      "expect": [
+        {
+          "anyOf": [
+            { "tool": "create_reminder", "input": { "text": "~rent", "repeat": { "freq": "monthly", "month_day": 1 } } },
+            { "tool": "create_reminder", "input": { "text": "~rent", "when": "/every month|monthly/" } }
+          ]
+        },
+        { "tool": "add_tasks", "input": { "items": [{ "text": "~landlord" }] } }
+      ]
+    },
+    {
+      "id": "list-reminders",
+      "message": "what reminders do I have?",
+      "fixtures": { "list_reminders": "#7 Dentist: Friday 15:00, alert 30 min before\n#9 call mom: tomorrow 09:00" },
+      "expect": [{ "tool": "list_reminders" }],
+      "reply": "/dentist/"
+    },
+    {
+      "id": "cancel-by-lookup",
+      "message": "cancel the dentist reminder",
+      "fixtures": { "list_reminders": "#7 Dentist: Friday 15:00, alert 30 min before\n#9 call mom: tomorrow 09:00" },
+      "expect": [{ "tool": "cancel_reminder", "input": { "ids": [7] } }],
+      "forbid": ["create_reminder"]
+    }
+  ]
+}

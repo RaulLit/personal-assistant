@@ -1,0 +1,33 @@
+{
+  "name": "personal-assistant",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy --env ''",
+    "deploy:dev": "wrangler deploy --env dev",
+    "types": "wrangler types --strict-vars=false",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "set-webhook": "tsx scripts/set-webhook.ts",
+    "eval": "tsx scripts/eval-model.ts"
+  },
+  "dependencies": {
+    "@ai-sdk/provider": "4.0.40",
+    "agents": "0.35.0",
+    "ai": "7.1.1",
+    "chrono-node": "2.10.3",
+    "luxon": "3.7.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.10.3",
+    "@types/luxon": "3.7.6",
+    "@types/node": "26.6.11",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2",
+    "wrangler": "4.171.0"
+  }
+}

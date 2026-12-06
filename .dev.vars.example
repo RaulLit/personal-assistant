@@ -1,0 +1,4 @@
+# Copy to .dev.vars for `wrangler dev` and tests. Never commit .dev.vars.
+TELEGRAM_BOT_TOKEN=123456:replace-with-dev-bot-token
+# Random string, at least 32 characters, e.g. `openssl rand -hex 32`
+TELEGRAM_WEBHOOK_SECRET=replace-with-a-long-random-string
